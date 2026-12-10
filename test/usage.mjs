@@ -183,6 +183,17 @@ assert.equal(clampInt('abc', 1, 60, 14), 14);
 assert.equal(clampInt(null, 1, 60, 14), 14);
 assert.equal(clampInt('12.9', 1, 60, 14), 12);
 
+// A request context names the model for the samples that follow it.
+{
+  const at = Date.now();
+  const fold = createUsageFold();
+  foldEvent(fold, event('request/context', 1, at, { provider: 'p', model: 'glm-5', contextWindow: 1000 }));
+  foldEvent(fold, event('assistant/message', 2, at, { turn: 1, step: 1, message: { role: 'assistant' }, usage: usage(10, 5) }));
+  foldEvent(fold, event('request/context', 3, at, { provider: 'p', model: 'deepseek-flash', contextWindow: 1000 }));
+  foldEvent(fold, event('assistant/message', 4, at, { turn: 1, step: 2, message: { role: 'assistant' }, usage: usage(20, 5) }));
+  assert.deepEqual(fold.samples.map((sample) => sample.model), ['glm-5', 'deepseek-flash']);
+}
+
 // Per-model totals cover the requested window.
 {
   const at = Date.now();

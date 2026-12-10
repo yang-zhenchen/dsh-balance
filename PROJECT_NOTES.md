@@ -99,7 +99,7 @@ pnpm install
 - 小时图的峰时底色只在浏览器时区为 UTC+8 时渲染（本机用量按浏览器 offset 分桶，其他时区会和北京时间窗口错位）；徽标与倒计时任何时候都按北京时间算。
 - 账号源：平台用量接口只认 `x-dsh-auth-token`（Bearer 会 40003）；口径是 UTC 日 vs 本地日，所以面板明确标「今日（UTC）」且账号视图不显示小时图。
 - 浏览器端 `fetch("dsh-balance/usage?days=371&offset=...&source=local|account")` 用相对路径（和 `host-open-in-app` 同款），相对页面根解析；cookie 由 `credentials: "same-origin"` 带上。
-- 面板底部「按模型」：本机从事件 `data.message.model` 取模型名，账号从 `days[].data[].model` 取；`summarizeUsage` / `summarizeAccount` 都在返回里加 `models[]`（只统计所选范围），前端取前 6 个。
+- 面板底部「按模型」：本机从 `request/context` / `request/header` / `model/selection` 跟踪当前模型（assistant 消息本身不带 model），账号从 `days[].data[].model` 取；`summarizeUsage` / `summarizeAccount` 都在返回里加 `models[]`（只统计所选范围），前端取前 3 个。
 - Client HMR 只在 `pnpm run dev:web` 运行时才会自动重建；普通桌面安装重启 DSH 最稳。
 - **千万不要**用 `ConvertTo-Json | Set-Content` 改 profile 的 `package.json`：Windows PowerShell 会写 BOM，DSH 启动时 `JSON.parse` 直接失败、界面打不开。用 `.NET` 的 `UTF8Encoding($false)` 或 `scripts/repair-profile.mjs`。
 - **DSH 升级后插件整条消失**：先看 peer 范围。DSH 0.2.2-rc.3 内置 Cordis 升到 **4.1.0**，旧的 `~4.0.5`（>=4.0.5 <4.1.0）不满足，启动兼容性检查直接拒绝整个 bundle，侧栏两行都不挂载；0.4.5 起改用 `^4.0.5`。排查命令：读 `node_modules/@deepseek-ai/cordis/package.json` 的版本，对照本包 `peerDependencies`。
