@@ -183,4 +183,17 @@ assert.equal(clampInt('abc', 1, 60, 14), 14);
 assert.equal(clampInt(null, 1, 60, 14), 14);
 assert.equal(clampInt('12.9', 1, 60, 14), 12);
 
+// Per-model totals cover the requested window.
+{
+  const at = Date.now();
+  const fold = createUsageFold();
+  foldEvent(fold, event('assistant/message', 1, at, { turn: 1, step: 1, message: { model: 'glm-5' }, usage: usage(100, 20, 30) }));
+  foldEvent(fold, event('assistant/message', 2, at, { turn: 1, step: 2, message: { model: 'deepseek-flash' }, usage: usage(50, 10) }));
+  const payload = summarizeUsage(new Map([['s1', fold]]), { now: at, offsetSeconds: 0, days: 7 });
+  assert.deepEqual(payload.models.map((model) => model.model).sort(), ['deepseek-flash', 'glm-5']);
+  const glm = payload.models.find((model) => model.model === 'glm-5');
+  assert.equal(glm.total, 150);
+  assert.equal(glm.requests, 1);
+}
+
 console.log('usage test: ok');

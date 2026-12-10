@@ -44,6 +44,9 @@ const DAY = 86400000;
   const day = days.get('2026-10-28');
   assert.deepEqual(day, { input: 60, output: 15, cacheRead: 100, cacheWrite: 0, total: 175, requests: 3 });
   assert.equal(days.size, 1);
+  const summary = summarizeAccount(days, null, { now: Date.UTC(2026, 9, 28, 12), rangeDays: 1 });
+  assert.deepEqual(summary.models.map((model) => model.model).sort(), ['deepseek-flash', 'legacy']);
+  assert.equal(summary.models.find((model) => model.model === 'deepseek-flash').total, 125);
 }
 
 // Malformed rows and days are skipped instead of poisoning the totals.
